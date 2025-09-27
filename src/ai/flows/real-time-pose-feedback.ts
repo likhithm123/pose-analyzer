@@ -25,6 +25,7 @@ export type RealTimePoseFeedbackInput = z.infer<typeof RealTimePoseFeedbackInput
 const RealTimePoseFeedbackOutputSchema = z.object({
   poseName: z.string().describe('The name of the detected yoga pose. If no pose is detected, this will be "No pose detected."'),
   feedback: z.string().describe('Real-time feedback on the user\'s yoga pose, including suggestions for improvement.'),
+  alignmentScore: z.number().describe('A score from 0 to 100 indicating how well-aligned the pose is. 100 is perfect alignment. If no pose is detected, this should be 0.'),
 });
 export type RealTimePoseFeedbackOutput = z.infer<typeof RealTimePoseFeedbackOutputSchema>;
 
@@ -40,7 +41,9 @@ const prompt = ai.definePrompt({
 
 Analyze the user's pose and provide specific, actionable advice to improve their alignment and form. Be concise and encouraging.
 
-If you cannot identify a yoga pose, set the poseName to "No pose detected" and the feedback to "Point the camera at yourself doing a yoga pose to get feedback.".
+Based on your analysis, provide an alignmentScore from 0 to 100, where 100 is perfect alignment.
+
+If you cannot identify a yoga pose, set the poseName to "No pose detected", the feedback to "Point the camera at yourself doing a yoga pose to get feedback.", and the alignmentScore to 0.
 
   Camera Feed: {{media url=cameraDataUri}}`,
 });

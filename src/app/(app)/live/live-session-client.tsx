@@ -8,6 +8,8 @@ import { Camera, Sparkles, VideoOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function LiveSessionClient() {
   const { toast } = useToast();
@@ -91,7 +93,9 @@ export function LiveSessionClient() {
           videoRef.current.srcObject = stream;
         }
         setHasCameraPermission(true);
-        intervalRef.current = setInterval(captureAndAnalyze, 3000);
+        if (!intervalRef.current) {
+          intervalRef.current = setInterval(captureAndAnalyze, 3000);
+        }
       } catch (err) {
         console.error("Error accessing camera:", err);
         setHasCameraPermission(false);
@@ -103,14 +107,18 @@ export function LiveSessionClient() {
       }
     };
 
-    getCameraPermission();
+    if (isMobile !== undefined) {
+      getCameraPermission();
+    }
 
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
+        intervalRef.current = null;
       }
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
       }
     };
   }, [isMobile, toast, captureAndAnalyze]);
@@ -155,16 +163,31 @@ export function LiveSessionClient() {
         </CardHeader>
         <CardContent className="min-h-[220px]">
           {isLoading && !analysisResult ? (
-            <div className="flex items-center justify-center h-full">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary"></div>
-                  <span>Waiting for pose...</span>
+            <div className="space-y-4">
+              <Skeleton className="h-8 w-1/2" />
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+              </div>
+              <div className="space-y-2 pt-4">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-4 w-full" />
               </div>
             </div>
           ) : analysisResult ? (
             <div className="space-y-4">
               <h3 className="text-xl font-bold text-primary font-headline">{analysisResult.poseName}</h3>
               <p className="text-sm text-foreground/90">{analysisResult.feedback}</p>
+              
+              {analysisResult.poseName !== "No pose detected." && (
+                <div className="space-y-2 pt-2">
+                  <div className="flex justify-between items-center text-sm font-medium">
+                    <span className="text-muted-foreground">Alignment Score</span>
+                    <span className="text-primary">{analysisResult.alignmentScore}%</span>
+                  </div>
+                  <Progress value={analysisResult.alignmentScore} className="h-2" />
+                </div>
+              )}
             </div>
           ) : (
               <p className="text-sm text-muted-foreground">Point your camera at a yoga pose. Feedback will appear here automatically.</p>
