@@ -1,7 +1,7 @@
 import { ContributeClient } from "./contribute-client";
 
 export const metadata = {
-  title: "Evaluate AI | PoseSnap",
+  title: "Evaluate AI | Pranalyze",
   description: "Help us evaluate and improve our AI by labeling yoga poses.",
 };
 

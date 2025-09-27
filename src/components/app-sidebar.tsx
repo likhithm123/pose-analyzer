@@ -11,7 +11,6 @@ import {
 import { Camera, Upload, BrainCircuit } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { YogaIcon } from "./yoga-icon";
 
 const menuItems = [
   { href: "/live", label: "Live Session", icon: Camera },
@@ -26,8 +25,8 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2">
-          <YogaIcon className="h-8 w-8 text-primary" />
-          <span className="text-xl font-bold font-headline">PoseSnap</span>
+          <BrainCircuit className="h-8 w-8 text-primary" />
+          <span className="text-xl font-bold font-headline">Pranalyze</span>
         </div>
       </SidebarHeader>
       <SidebarMenu>

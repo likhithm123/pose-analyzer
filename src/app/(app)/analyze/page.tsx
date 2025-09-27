@@ -1,7 +1,7 @@
 import { AnalyzePoseClient } from "./analyze-pose-client";
 
 export const metadata = {
-  title: "Analyze Pose | PoseSnap",
+  title: "Analyze Pose | Pranalyze",
   description: "Upload an image to identify a yoga pose and get analysis.",
 };
 
