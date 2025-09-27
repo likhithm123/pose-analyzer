@@ -8,7 +8,7 @@ import {
   SidebarMenuButton,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { Camera, Upload, BrainCircuit } from "lucide-react";
+import { Camera, Upload, BrainCircuit, HeartPulse } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -16,6 +16,7 @@ const menuItems = [
   { href: "/live", label: "Live Session", icon: Camera },
   { href: "/analyze", label: "Analyze Pose", icon: Upload },
   { href: "/contribute", label: "Contribute", icon: BrainCircuit },
+  { href: "/benefits", label: "Pose Benefits", icon: HeartPulse },
 ];
 
 export function AppSidebar() {
