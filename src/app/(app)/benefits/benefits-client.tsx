@@ -8,8 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { yogaPoses, type YogaPose } from "@/lib/poses";
-import { Flame, HeartPulse, Sparkles, Image as ImageIcon } from "lucide-react";
-import Image from "next/image";
+import { Flame, HeartPulse, Sparkles } from "lucide-react";
 
 export function BenefitsClient() {
   const { toast } = useToast();
@@ -42,7 +41,7 @@ export function BenefitsClient() {
   };
 
   return (
-    <div className="grid md:grid-cols-3 gap-6 items-start">
+    <div className="grid md:grid-cols-2 gap-6 items-start">
       <div className="md:col-span-1 space-y-6">
         <Card>
           <CardHeader>
@@ -50,7 +49,7 @@ export function BenefitsClient() {
             <CardDescription>Choose a yoga pose to learn more about it.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Select value={selectedPose} onValueChange={handlePoseSelect}>
+            <Select value={selectedPose} onValueChange={handlePoseSelect} disabled={isLoading}>
               <SelectTrigger>
                 <SelectValue placeholder="Select a yoga pose..." />
               </SelectTrigger>
@@ -64,7 +63,9 @@ export function BenefitsClient() {
             </Select>
           </CardContent>
         </Card>
+      </div>
 
+      <div className="md:col-span-1">
         <Card>
           <CardHeader>
             <CardTitle>AI Insights</CardTitle>
@@ -111,38 +112,6 @@ export function BenefitsClient() {
                 <p>Select a pose to see its benefits.</p>
               </div>
             )}
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="md:col-span-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Generated Pose Image</CardTitle>
-            <CardDescription>An AI-generated image of the selected pose.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="aspect-square bg-muted/30 rounded-lg flex items-center justify-center">
-              {isLoading ? (
-                <div className="flex flex-col items-center gap-4 text-muted-foreground">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                  <p>Generating image...</p>
-                </div>
-              ) : result?.poseImageUrl ? (
-                <Image 
-                  src={result.poseImageUrl} 
-                  alt={`AI generated image of ${selectedPose}`}
-                  width={512}
-                  height={512}
-                  className="rounded-lg object-cover w-full h-full"
-                />
-              ) : (
-                <div className="text-center text-muted-foreground p-8">
-                  <ImageIcon className="h-12 w-12 mx-auto mb-4" />
-                  <p>Image will appear here after selecting a pose.</p>
-                </div>
-              )}
-            </div>
           </CardContent>
         </Card>
       </div>
