@@ -2,7 +2,7 @@
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useSidebar } from "@/components/ui/sidebar";
-import { Yoga } from "lucide-react";
+import { YogaIcon } from "./yoga-icon";
 
 export function AppHeader() {
   const { isMobile } = useSidebar();
@@ -12,7 +12,7 @@ export function AppHeader() {
         <SidebarTrigger className="md:hidden"/>
         {isMobile && (
           <div className="flex items-center gap-2">
-            <Yoga className="h-6 w-6 text-primary" />
+            <YogaIcon className="h-6 w-6 text-primary" />
             <span className="font-bold text-lg">PoseSnap</span>
           </div>
         )}
