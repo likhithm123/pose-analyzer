@@ -11,7 +11,7 @@ export default function BenefitsPage() {
       <div className="space-y-1.5">
         <h1 className="text-2xl font-bold font-headline tracking-tight sm:text-3xl">Pose Benefits</h1>
         <p className="text-muted-foreground">
-          Select a yoga pose to learn about its benefits and estimated calories burned.
+          Select a yoga pose to learn about its benefits, estimated calories burned, and see an AI-generated image.
         </p>
       </div>
       <BenefitsClient />
