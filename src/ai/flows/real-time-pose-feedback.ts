@@ -19,11 +19,11 @@ const RealTimePoseFeedbackInputSchema = z.object({
     .describe(
       "A data URI of the user's camera feed, that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
-  currentPose: z.string().optional().describe('The name of the yoga pose the user is attempting.'),
 });
 export type RealTimePoseFeedbackInput = z.infer<typeof RealTimePoseFeedbackInputSchema>;
 
 const RealTimePoseFeedbackOutputSchema = z.object({
+  poseName: z.string().describe('The name of the detected yoga pose. If no pose is detected, this will be "No pose detected."'),
   feedback: z.string().describe('Real-time feedback on the user\'s yoga pose, including suggestions for improvement.'),
 });
 export type RealTimePoseFeedbackOutput = z.infer<typeof RealTimePoseFeedbackOutputSchema>;
@@ -36,13 +36,13 @@ const prompt = ai.definePrompt({
   name: 'realTimePoseFeedbackPrompt',
   input: {schema: RealTimePoseFeedbackInputSchema},
   output: {schema: RealTimePoseFeedbackOutputSchema},
-  prompt: `You are a certified yoga instructor providing real-time feedback to users based on their camera feed.
+  prompt: `You are a certified yoga instructor. First, identify the yoga pose from the user's camera feed. Then, provide real-time feedback to the user based on their camera feed.
 
-  Analyze the user's pose and provide specific, actionable advice to improve their alignment and form. Be concise and encouraging.
+Analyze the user's pose and provide specific, actionable advice to improve their alignment and form. Be concise and encouraging.
 
-  Current Pose: {{currentPose}}
-  Camera Feed: {{media url=cameraDataUri}}
-  \n  Feedback:`, // Ensure this is well-formatted for the LLM
+If you cannot identify a yoga pose, set the poseName to "No pose detected" and the feedback to "Point the camera at yourself doing a yoga pose to get feedback.".
+
+  Camera Feed: {{media url=cameraDataUri}}`,
 });
 
 const realTimePoseFeedbackFlow = ai.defineFlow(

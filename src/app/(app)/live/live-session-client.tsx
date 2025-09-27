@@ -1,15 +1,13 @@
 "use client";
 
-import { realTimePoseFeedback } from "@/ai/flows/real-time-pose-feedback";
+import { realTimePoseFeedback, type RealTimePoseFeedbackOutput } from "@/ai/flows/real-time-pose-feedback";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import type { YogaPose } from "@/lib/poses";
 import { Camera, Sparkles, Video, VideoOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export function LiveSessionClient({ poses }: { poses: readonly YogaPose[] }) {
+export function LiveSessionClient() {
   const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -17,8 +15,7 @@ export function LiveSessionClient({ poses }: { poses: readonly YogaPose[] }) {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const [isLive, setIsLive] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>("Your feedback will appear here once you start a session.");
-  const [selectedPose, setSelectedPose] = useState<YogaPose>(poses[0]);
+  const [analysisResult, setAnalysisResult] = useState<RealTimePoseFeedbackOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [hasCamera, setHasCamera] = useState(true);
 
@@ -83,9 +80,8 @@ export function LiveSessionClient({ poses }: { poses: readonly YogaPose[] }) {
       try {
         const result = await realTimePoseFeedback({
           cameraDataUri: dataUri,
-          currentPose: selectedPose,
         });
-        setFeedback(result.feedback);
+        setAnalysisResult(result);
       } catch (error) {
         console.error("AI feedback error:", error);
         toast({
@@ -99,7 +95,7 @@ export function LiveSessionClient({ poses }: { poses: readonly YogaPose[] }) {
     } else {
         setIsLoading(false);
     }
-  }, [selectedPose, isLoading, toast]);
+  }, [isLoading, toast]);
 
   const handleToggleLive = () => {
     if (isLive) {
@@ -109,20 +105,18 @@ export function LiveSessionClient({ poses }: { poses: readonly YogaPose[] }) {
       }
       setIsLive(false);
       setIsLoading(false);
-      setFeedback("Session stopped. Your feedback will appear here once you start a new session.");
+      setAnalysisResult(null);
     } else {
       if (!streamRef.current) {
          startCamera().then(() => {
             if(streamRef.current) {
               setIsLive(true);
-              setFeedback("Starting session...")
               captureAndAnalyze();
               intervalRef.current = setInterval(captureAndAnalyze, 5000); 
             }
          });
       } else {
           setIsLive(true);
-          setFeedback("Starting session...")
           captureAndAnalyze();
           intervalRef.current = setInterval(captureAndAnalyze, 5000);
       }
@@ -156,26 +150,7 @@ export function LiveSessionClient({ poses }: { poses: readonly YogaPose[] }) {
           <CardHeader>
             <CardTitle>Controls</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Select a Pose</label>
-              <Select
-                value={selectedPose}
-                onValueChange={(value) => setSelectedPose(value as YogaPose)}
-                disabled={isLive}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a yoga pose" />
-                </SelectTrigger>
-                <SelectContent>
-                  {poses.map((pose) => (
-                    <SelectItem key={pose} value={pose}>
-                      {pose}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <CardContent>
             <Button onClick={handleToggleLive} className="w-full" disabled={!hasCamera}>
               {isLive ? (
                 <>
@@ -203,8 +178,13 @@ export function LiveSessionClient({ poses }: { poses: readonly YogaPose[] }) {
                     <span>Analyzing...</span>
                 </div>
               </div>
+            ) : analysisResult ? (
+              <div className="space-y-4">
+                <h3 className="text-xl font-bold text-primary font-headline">{analysisResult.poseName}</h3>
+                <p className="text-sm text-foreground/90">{analysisResult.feedback}</p>
+              </div>
             ) : (
-              <p className="text-sm text-foreground/90">{feedback}</p>
+                <p className="text-sm text-muted-foreground">Your feedback will appear here once you start a session.</p>
             )}
           </CardContent>
         </Card>
