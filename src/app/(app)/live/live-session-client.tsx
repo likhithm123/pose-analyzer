@@ -1,3 +1,4 @@
+
 "use client";
 
 import { realTimePoseFeedback, type RealTimePoseFeedbackOutput } from "@/ai/flows/real-time-pose-feedback";
@@ -5,9 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Camera, Sparkles, VideoOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function LiveSessionClient() {
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -50,7 +53,16 @@ export function LiveSessionClient() {
   const startLiveSession = useCallback(async () => {
     try {
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
+        const videoConstraints: MediaTrackConstraints = {
+          width: 1280,
+          height: 720,
+        };
+
+        if (isMobile) {
+          videoConstraints.facingMode = 'environment';
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints });
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -71,7 +83,7 @@ export function LiveSessionClient() {
         description: "Could not access your camera. Please check permissions and try again.",
       });
     }
-  }, [toast, captureAndAnalyze]);
+  }, [toast, captureAndAnalyze, isMobile]);
 
   const stopLiveSession = useCallback(() => {
     if (intervalRef.current) {
@@ -105,7 +117,7 @@ export function LiveSessionClient() {
         <CardContent>
           <div className="aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center">
             {hasCamera ? (
-              <video ref={videoRef} className="w-full h-full object-cover transform -scale-x-100" muted playsInline />
+              <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
             ) : (
                 <div className="text-center text-muted-foreground p-4">
                   <VideoOff className="mx-auto h-12 w-12" />
