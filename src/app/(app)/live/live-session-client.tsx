@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Camera, Sparkles, VideoOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export function LiveSessionClient() {
   const { toast } = useToast();
@@ -18,9 +19,8 @@ export function LiveSessionClient() {
 
   const [analysisResult, setAnalysisResult] = useState<RealTimePoseFeedbackOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasCamera, setHasCamera] = useState(true);
-  const [isMobileChecked, setIsMobileChecked] = useState(false);
-
+  const [hasCameraPermission, setHasCameraPermission] = useState(true);
+  
   const captureAndAnalyze = useCallback(async () => {
     if (!videoRef.current || !canvasRef.current || !streamRef.current || isLoading) return;
 
@@ -30,9 +30,27 @@ export function LiveSessionClient() {
     const context = canvas.getContext("2d");
 
     if (context) {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+      // Set canvas dimensions based on the video element's rendered size
+      canvas.width = video.clientWidth;
+      canvas.height = video.clientHeight;
+
+      // Draw the video frame onto the canvas, fitting it while preserving aspect ratio
+      const videoAspectRatio = video.videoWidth / video.videoHeight;
+      const canvasAspectRatio = canvas.width / canvas.height;
+      let drawWidth = canvas.width;
+      let drawHeight = canvas.height;
+      let x = 0;
+      let y = 0;
+
+      if (videoAspectRatio > canvasAspectRatio) {
+        drawHeight = canvas.width / videoAspectRatio;
+        y = (canvas.height - drawHeight) / 2;
+      } else {
+        drawWidth = canvas.height * videoAspectRatio;
+        x = (canvas.width - drawWidth) / 2;
+      }
+
+      context.drawImage(video, x, y, drawWidth, drawHeight);
       const dataUri = canvas.toDataURL("image/jpeg");
 
       try {
@@ -51,12 +69,16 @@ export function LiveSessionClient() {
     }
   }, [isLoading]);
   
-  const startLiveSession = useCallback(async () => {
-    try {
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Camera not supported by this browser.");
+        }
+
         const videoConstraints: MediaTrackConstraints = {
-          width: 1280,
-          height: 720,
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
         };
 
         if (isMobile) {
@@ -67,53 +89,31 @@ export function LiveSessionClient() {
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          await videoRef.current.play();
         }
-        setHasCamera(true);
-        // Start analysis loop
+        setHasCameraPermission(true);
         intervalRef.current = setInterval(captureAndAnalyze, 3000);
-      } else {
-        setHasCamera(false);
+      } catch (err) {
+        console.error("Error accessing camera:", err);
+        setHasCameraPermission(false);
+        toast({
+          variant: "destructive",
+          title: "Camera Error",
+          description: "Could not access your camera. Please check permissions and try again.",
+        });
       }
-    } catch (err) {
-      console.error("Error accessing camera:", err);
-      setHasCamera(false);
-      toast({
-        variant: "destructive",
-        title: "Camera Error",
-        description: "Could not access your camera. Please check permissions and try again.",
-      });
-    }
-  }, [toast, captureAndAnalyze, isMobile]);
-
-  const stopLiveSession = useCallback(() => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-    }
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isMobile !== undefined) {
-      setIsMobileChecked(true);
-    }
-  }, [isMobile]);
-
-  useEffect(() => {
-    if (isMobileChecked) {
-      startLiveSession();
-    }
-    return () => {
-      stopLiveSession();
     };
-  }, [isMobileChecked, startLiveSession, stopLiveSession]);
+
+    getCameraPermission();
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [isMobile, toast, captureAndAnalyze]);
 
   return (
     <div className="grid md:grid-cols-2 gap-6 items-start">
@@ -124,23 +124,33 @@ export function LiveSessionClient() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center">
-            {hasCamera ? (
-              <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
-            ) : (
-                <div className="text-center text-muted-foreground p-4">
-                  <VideoOff className="mx-auto h-12 w-12" />
-                  <p className="mt-2">Camera not available or permissions denied.</p>
+          <div className="aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center relative">
+            <video ref={videoRef} className="w-full h-full object-cover" muted playsInline autoPlay />
+            {!hasCameraPermission && (
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-center text-white p-4">
+                  <div>
+                    <VideoOff className="mx-auto h-12 w-12" />
+                    <p className="mt-2 font-semibold">Camera Access Denied</p>
+                    <p className="text-sm">Please enable camera permissions to start your live session.</p>
+                  </div>
                 </div>
             )}
             <canvas ref={canvasRef} className="hidden" />
           </div>
+          {!hasCameraPermission && (
+            <Alert variant="destructive" className="mt-4">
+              <AlertTitle>Camera Access Required</AlertTitle>
+              <AlertDescription>
+                Please allow camera access in your browser settings to use this feature. You may need to refresh the page after granting permissions.
+              </AlertDescription>
+            </Alert>
+          )}
         </CardContent>
       </Card>
       <Card className="w-full">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Sparkles className="text-accent" /> AI Feedback
+            <Sparkles className="text-primary" /> AI Feedback
           </CardTitle>
         </CardHeader>
         <CardContent className="min-h-[220px]">
