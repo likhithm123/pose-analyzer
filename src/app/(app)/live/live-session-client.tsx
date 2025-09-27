@@ -19,6 +19,7 @@ export function LiveSessionClient() {
   const [analysisResult, setAnalysisResult] = useState<RealTimePoseFeedbackOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [hasCamera, setHasCamera] = useState(true);
+  const [isMobileChecked, setIsMobileChecked] = useState(false);
 
   const captureAndAnalyze = useCallback(async () => {
     if (!videoRef.current || !canvasRef.current || !streamRef.current || isLoading) return;
@@ -100,11 +101,19 @@ export function LiveSessionClient() {
   }, []);
 
   useEffect(() => {
-    startLiveSession();
+    if (isMobile !== undefined) {
+      setIsMobileChecked(true);
+    }
+  }, [isMobile]);
+
+  useEffect(() => {
+    if (isMobileChecked) {
+      startLiveSession();
+    }
     return () => {
       stopLiveSession();
     };
-  }, [startLiveSession, stopLiveSession]);
+  }, [isMobileChecked, startLiveSession, stopLiveSession]);
 
   return (
     <div className="grid md:grid-cols-2 gap-6 items-start">
