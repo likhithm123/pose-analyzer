@@ -5,6 +5,12 @@
       "description": "A person doing yoga in a bright studio.",
       "imageUrl": "https://images.unsplash.com/photo-1667890785988-8da12fd0989b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx5b2dhJTIwcG9zZXxlbnwwfHx8fDE3NTg5MDE5MDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "yoga pose"
+    },
+    {
+      "id": "hero-home",
+      "description": "A woman doing a yoga pose on a cliff overlooking the ocean at sunset.",
+      "imageUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=Mnw3NDE5ODJ8MHwxfHNlYXJjaHwxfHx5b2dhfGVufDB8fHx8MTY4MTc1ODU3N3ww&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "yoga sunset"
     }
   ]
 }
